@@ -1,10 +1,20 @@
+# Deye single-phase SG0*LP1 / V118; addresses are zero-based on the wire.
+# PV4 is deliberately excluded: SUN-16K-SG01LP1-EU-AM3-P has three MPPTs.
 requests:
   - start: 0x0003
-    end: 0x0070
+    end: 0x0072
     mb_functioncode: 0x03
   - start: 0x0096  
     end: 0x00f8
     mb_functioncode: 0x03
+  - start: 0x0000
+    end: 0x0002
+    mb_functioncode: 0x03
+    optional: true
+  - start: 0x0138
+    end: 0x0144
+    mb_functioncode: 0x03
+    optional: true
 
 parameters:
  - group: solar
@@ -27,6 +37,15 @@ parameters:
       registers: [0x00BB]
       icon: 'mdi:solar-power'
 
+    - name: "PV3 Power"
+      class: "power"
+      state_class: "measurement"
+      uom: "W"
+      scale: 1
+      rule: 1
+      registers: [0x00BC]
+      icon: 'mdi:solar-power'
+
     - name: "PV1 Voltage"
       class: "voltage"
       state_class: "measurement"
@@ -45,6 +64,15 @@ parameters:
       registers: [0x006F]
       icon: 'mdi:solar-power'
 
+    - name: "PV3 Voltage"
+      class: "voltage"
+      state_class: "measurement"
+      uom: "V"
+      scale: 0.1
+      rule: 1
+      registers: [0x0071]
+      icon: 'mdi:solar-power'
+
     - name: "PV1 Current"
       class: "current"
       uom: "A"
@@ -60,6 +88,15 @@ parameters:
       scale: 0.1
       rule: 1
       registers: [0x0070]
+      icon: 'mdi:solar-power'
+
+    - name: "PV3 Current"
+      class: "current"
+      state_class: "measurement"
+      uom: "A"
+      scale: 0.1
+      rule: 1
+      registers: [0x0072]
       icon: 'mdi:solar-power'
 
     - name: "Daily Production"
@@ -85,7 +122,7 @@ parameters:
       state_class: "measurement"
       uom: "W"
       scale: 1
-      rule: 1
+      rule: 2
       registers: [0x00A6]
       icon: 'mdi:solar-power'
 
@@ -114,15 +151,16 @@ parameters:
       state_class: "measurement"
       uom: ""
       scale: 1
-      rule: 1
-      registers: [0x00BD]
+      rule: 2
+      registers: [0x00BE]
+      lookup_sign: true
       isstr: true
       lookup: 
-      -  key: 0
+      -  key: -1
          value: "Charge"
-      -  key: 1
+      -  key: 0
          value: "Stand-by"
-      -  key: 2
+      -  key: 1
          value: "Discharge"
       icon: 'mdi:battery'
 
@@ -157,7 +195,7 @@ parameters:
       class: "current"
       state_class: "measurement"
       uom: "A"
-      scale: 0.01
+      scale: 0.1
       rule: 2
       registers: [0x00BF]
       icon: 'mdi:battery'
@@ -178,7 +216,7 @@ parameters:
       class: "power"
       state_class: "measurement"
       uom: "W"
-      scale: 1
+      scale: 10
       rule: 2
       registers: [0x00A9]
       icon: 'mdi:transmission-tower'
@@ -205,7 +243,7 @@ parameters:
       class: "power"
       state_class: "measurement"
       uom: "W"
-      scale: 1
+      scale: 10
       rule: 2
       registers: [0x00A7]
       icon: 'mdi:transmission-tower'
@@ -214,7 +252,7 @@ parameters:
       class: "power"
       state_class: "measurement"
       uom: "W"
-      scale: 1
+      scale: 10
       rule: 2
       registers: [0x00A8]
       icon: 'mdi:transmission-tower'
@@ -223,7 +261,7 @@ parameters:
       class: "power"
       state_class: "measurement"
       uom: "W"
-      scale: 1
+      scale: 10
       rule: 2
       registers: [0x00AA]
       icon: 'mdi:transmission-tower'
@@ -232,7 +270,7 @@ parameters:
       class: "power"
       state_class: "measurement"
       uom: "W"
-      scale: 1
+      scale: 10
       rule: 2
       registers: [0x00AB]
       icon: 'mdi:transmission-tower'
@@ -251,7 +289,7 @@ parameters:
       state_class: "total_increasing"
       uom: "kWh"
       scale: 0.1
-      rule: 1
+      rule: 3
       registers: [0x004E,0x0050]
       icon: 'mdi:transmission-tower-export'
       
@@ -289,8 +327,8 @@ parameters:
       class: "power"
       state_class: "measurement"      
       uom: "W"
-      scale: 1
-      rule: 1
+      scale: 10
+      rule: 2
       registers: [0x00B2]
       icon: 'mdi:lightning-bolt-outline'
 
@@ -298,8 +336,8 @@ parameters:
       class: "power"
       state_class: "measurement"      
       uom: "W"
-      scale: 1
-      rule: 1
+      scale: 10
+      rule: 2
       registers: [0x00B0]
       icon: 'mdi:lightning-bolt-outline'
 
@@ -307,8 +345,8 @@ parameters:
       class: "power"
       state_class: "measurement"      
       uom: "W"
-      scale: 1
-      rule: 1
+      scale: 10
+      rule: 2
       registers: [0x00B1]
       icon: 'mdi:lightning-bolt-outline'
 
@@ -339,19 +377,22 @@ parameters:
       registers: [0x0055,0x0056]
       icon: 'mdi:lightning-bolt-outline'
 
-    - name: "SmartLoad Enable Status"
+    - name: "Aux Port Relay Status"
       class: ""
       state_class: ""      
       uom: ""
       scale: 1
       rule: 1
       registers: [0x00C3]
+      mask: 0x000F
       isstr: true
       lookup: 
       -  key: 0
          value: "OFF"
       -  key: 1
          value: "ON"
+      -  key: 3
+         value: "Generator running"
       icon: 'mdi:lightning-bolt-outline'
 
  - group: Inverter
@@ -372,6 +413,8 @@ parameters:
       -  key: 2
          value: "Normal"
       -  key: 3
+         value: "Alarm"
+      -  key: 4
          value: "FAULT"
       icon: 'mdi:home-lightning-bolt'
 
@@ -421,11 +464,10 @@ parameters:
 
     - name: "DC Temperature"
       class: "temperature"
-      state_class: "measurement"      
+      state_class: "measurement"
       uom: "°C"
       scale: 0.1
-      rule: 2
-      offset: 1000      
+      rule: 1
       registers: [0x005A]
       icon: 'mdi:thermometer'
 
@@ -434,8 +476,8 @@ parameters:
       state_class: "measurement"      
       uom: "°C"
       scale: 0.1
+      offset: 1000
       rule: 2
-      offset: 1000      
       registers: [0x005B]
       icon: 'mdi:thermometer'
 
@@ -473,6 +515,7 @@ parameters:
       scale: 1
       rule: 1
       registers: [0x00C2]
+      mask: 0x0001
       isstr: true
       lookup: 
       -  key: 0
@@ -486,20 +529,22 @@ parameters:
       state_class: ""      
       scale: 1
       rule: 1
-      registers: [0x00A6]
+      registers: [0x00C3]
+      mask: 0x0100
+      shift: 8
       isstr: true
       lookup: 
       -  key: 0
-         value: "none"
+         value: "Not ready"
       -  key: 1
-         value: "On"
+         value: "Ready"
 
     - name: "Gen Power"
       class: "power"
       state_class: "measurement"      
       uom: "W"
       scale: 1
-      rule: 1
+      rule: 2
       registers: [0x00A6]
 
     - name: "Time of use"
@@ -509,6 +554,7 @@ parameters:
       scale: 1
       rule: 1
       registers: [0x00F8]
+      mask: 0x0001
       isstr: true
       lookup: 
       -  key: 0
@@ -521,20 +567,16 @@ parameters:
       state_class: ""      
       uom: ""
       scale: 1
-      rule: 3
-      registers: [0x00F4,0x00F7]
+      rule: 1
+      registers: [0x00F4]
       isstr: true
       lookup: 
       -  key: 0
          value: "Selling First"
       -  key: 1
-         value: "Zero-Export to Load&Solar Sell"
-      -  key: 2
-         value: "Zero-Export to Home&Solar Sell"
-      -  key: 3
          value: "Zero-Export to Load"
-      -  key: 4
-         value: "Zero-Export to Home"
+      -  key: 2
+         value: "Zero-Export to CT"
       icon: 'mdi:home-lightning-bolt'
 
  - group: Alert
@@ -546,3 +588,264 @@ parameters:
       scale: 1
       rule: 6
       registers: [0x0065,0x0066,0x0067,0x0068,0x0069,0x006A]
+
+    - name: "Alarm Words"
+      rule: 6
+      registers: [0x0065, 0x0066]
+
+    - name: "Fault Words"
+      rule: 6
+      registers: [0x0067, 0x0068, 0x0069, 0x006A]
+
+ - group: Additional telemetry
+   items:
+    - name: "Device Type Code"
+      rule: 1
+      scale: 1
+      registers: [0x0000]
+
+    - name: "Device Modbus Address"
+      rule: 1
+      scale: 1
+      registers: [0x0001]
+
+    - name: "Device Protocol Version Word"
+      rule: 1
+      scale: 1
+      registers: [0x0002]
+
+    - name: "Device Rated Power"
+      uom: "W"
+      rule: 4
+      scale: 0.1
+      registers: [0x0010, 0x0011]
+
+    - name: "Device MPPT Count"
+      rule: 1
+      scale: 1
+      mask: 0x0F00
+      shift: 8
+      registers: [0x0012]
+
+    - name: "Device Phase Count"
+      rule: 1
+      scale: 1
+      mask: 0x000F
+      registers: [0x0012]
+
+    - name: "Daily Inverter Energy"
+      uom: "kWh"
+      rule: 2
+      scale: 0.1
+      registers: [0x003C]
+
+    - name: "Daily Generator Energy"
+      uom: "kWh"
+      rule: 1
+      scale: 0.1
+      registers: [0x003E]
+
+    - name: "Total Generator Energy"
+      uom: "kWh"
+      rule: 3
+      scale: 0.1
+      registers: [0x005C, 0x005F]
+
+    - name: "Daily Battery Charge"
+      uom: "kWh"
+      rule: 1
+      scale: 0.1
+      registers: [0x0046]
+
+    - name: "Daily Battery Discharge"
+      uom: "kWh"
+      rule: 1
+      scale: 0.1
+      registers: [0x0047]
+
+    - name: "Grid Frequency"
+      uom: "Hz"
+      rule: 1
+      scale: 0.01
+      registers: [0x004F]
+
+    - name: "Grid Voltage"
+      uom: "V"
+      rule: 1
+      scale: 0.1
+      registers: [0x0098]
+
+    - name: "Grid Current L1"
+      uom: "A"
+      rule: 2
+      scale: 0.01
+      registers: [0x00A0]
+
+    - name: "Grid Current L2"
+      uom: "A"
+      rule: 2
+      scale: 0.01
+      registers: [0x00A1]
+
+    - name: "External CT L1 Current"
+      uom: "A"
+      rule: 2
+      scale: 0.01
+      registers: [0x00A2]
+
+    - name: "External CT L2 Current"
+      uom: "A"
+      rule: 2
+      scale: 0.01
+      registers: [0x00A3]
+
+    - name: "External CT Total Power"
+      uom: "W"
+      rule: 2
+      scale: 10
+      registers: [0x00AC]
+
+    - name: "Inverter Output Voltage L1"
+      uom: "V"
+      rule: 1
+      scale: 0.1
+      registers: [0x009A]
+
+    - name: "Inverter Output Voltage L2"
+      uom: "V"
+      rule: 1
+      scale: 0.1
+      registers: [0x009B]
+
+    - name: "Inverter Output Voltage"
+      uom: "V"
+      rule: 1
+      scale: 0.1
+      registers: [0x009C]
+
+    - name: "Inverter Output Frequency"
+      uom: "Hz"
+      rule: 1
+      scale: 0.01
+      registers: [0x00C1]
+
+    - name: "Load Voltage L2"
+      uom: "V"
+      rule: 1
+      scale: 0.1
+      registers: [0x009E]
+
+    - name: "Load Current L1"
+      uom: "A"
+      rule: 2
+      scale: 0.01
+      registers: [0x00B3]
+
+    - name: "Load Current L2"
+      uom: "A"
+      rule: 2
+      scale: 0.01
+      registers: [0x00B4]
+
+    - name: "Load Frequency"
+      uom: "Hz"
+      rule: 1
+      scale: 0.01
+      registers: [0x00C0]
+
+    - name: "Generator Voltage"
+      uom: "V"
+      rule: 1
+      scale: 0.1
+      registers: [0x00B5]
+
+    - name: "Generator Frequency"
+      uom: "Hz"
+      rule: 1
+      scale: 0.01
+      registers: [0x00C4]
+
+    - name: "Solar Sell"
+      rule: 1
+      scale: 1
+      registers: [0x00F7]
+      lookup:
+        - key: 0
+          value: "Disabled"
+        - key: 1
+          value: "Enabled"
+
+    - name: "Time of Use Day Mask"
+      rule: 1
+      scale: 1
+      mask: 0x00FE
+      shift: 1
+      registers: [0x00F8]
+
+ - group: BMS
+   items:
+    - name: "BMS Charging Voltage"
+      uom: "V"
+      rule: 1
+      scale: 0.01
+      registers: [0x0138]
+
+    - name: "BMS Discharging Voltage"
+      uom: "V"
+      rule: 1
+      scale: 0.01
+      registers: [0x0139]
+
+    - name: "BMS Charging Current Limit"
+      uom: "A"
+      rule: 1
+      scale: 1
+      registers: [0x013A]
+
+    - name: "BMS Discharging Current Limit"
+      uom: "A"
+      rule: 1
+      scale: 1
+      registers: [0x013B]
+
+    - name: "BMS SOC"
+      uom: "%"
+      rule: 1
+      scale: 1
+      registers: [0x013C]
+
+    - name: "BMS Voltage"
+      uom: "V"
+      rule: 1
+      scale: 0.01
+      registers: [0x013D]
+
+    - name: "BMS Current"
+      uom: "A"
+      rule: 2
+      scale: 1
+      registers: [0x013E]
+
+    - name: "BMS Max Charging Current"
+      uom: "A"
+      rule: 1
+      scale: 1
+      registers: [0x0140]
+
+    - name: "BMS Max Discharging Current"
+      uom: "A"
+      rule: 1
+      scale: 1
+      registers: [0x0141]
+
+    - name: "BMS Alarm Word"
+      rule: 6
+      registers: [0x0142]
+
+    - name: "BMS Fault Word"
+      rule: 6
+      registers: [0x0143]
+
+    - name: "BMS Status Word"
+      rule: 6
+      registers: [0x0144]

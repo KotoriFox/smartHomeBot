@@ -184,7 +184,7 @@ def heatLogic(h):
    soc = d["Battery SOC"]
    batV = d["Battery Voltage"]
    buy = d["Total Grid Power"]
-   solar = d["PV1 Power"]+d["PV2 Power"]+d["PV3 Power"]+d["PV4 Power"]
+   solar = d["PV1 Power"]+d["PV2 Power"]+d["PV3 Power"]
    batt = d["Battery Current"] * d["Battery Voltage"]
    batV2 = batV
    batV = batV + batt/10000 #offset to get +- real voltage
@@ -226,18 +226,18 @@ def convert(x):
    keys = {"Update Time" : lambda x: x["ts"],
            "Area 1 V" : lambda x: round(x["PV1 Voltage"],2),
            "Area 2 V" : lambda x: round(x["PV2 Voltage"],2),
-           "Area 3 V" : lambda x: round(x["PV3 Voltage"],2),
-           "Area 4 V" : lambda x: round(x["PV4 Voltage"],2),
-           "Solar Power W" : lambda x: round(x["PV1 Power"]+x["PV2 Power"]+x["PV3 Power"]+x["PV4 Power"],2),
+                "Area 3 V" : lambda x: round(x["PV3 Voltage"],2),
+                "Solar Power W" : lambda x: round(x["PV1 Power"]+x["PV2 Power"]+x["PV3 Power"],2),
            "Buying W" : lambda x: round(x["Total Grid Power"],2),
            "Battery V" : lambda x: round(x["Battery Voltage"],2),
            "BatteryReal V" : lambda x: round(x["Battery Voltage"]+x["Battery Voltage"]*x["Battery Current"]/10000,2),
            "Battery Charge W" : lambda x: round((-1)*x["Battery Voltage"]*x["Battery Current"],2),
            "Battery SOC" : lambda x : x["Battery SOC"],
            "Home Usage W" : lambda x: round(x["Total Load Power"],2),
+           "Load Voltage V" : lambda x: round(x["Load Voltage"],2),
            "CT W" : lambda x: str(x["Internal CT L1 Power"])+"/"+str(x["External CT L1 Power"]),
            "Temp Battery" : lambda x: x["Battery Temperature"],
-           "Temp DC" : lambda x: x["DC Temperature"],
+           "Temp DC" : lambda x: x.get("DC Temperature", "Unavailable (unverified calibration)"),
            "Temp AC" : lambda x: x["AC Temperature"],
            "Daily Energy Bought" : lambda x: round(x["Daily Energy Bought"],2),
            "Daily Load Consumption" : lambda x: round(x["Daily Load Consumption"],2),

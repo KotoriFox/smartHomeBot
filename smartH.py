@@ -24,8 +24,7 @@ from readData import collector
 from pcf8575 import PCF8575
 
 bathroom2 = "192.168.131.58"
-inv1 = (1730210877, "192.168.131.29")
-inv2 = (2718848451, "192.168.131.97")
+inv1 = ("D26422493560", "192.168.131.227")
 
 import subprocess
 def bash(cmd):
@@ -260,7 +259,7 @@ class Heating(threading.Thread):
             self.add2Hist(j,self.temp[i])
         d = self.coll.getData()
         j = "Сонце"
-        self.add2Hist(j, d["PV1 Power"]+d["PV2 Power"]+d["PV3 Power"]+d["PV4 Power"])
+        self.add2Hist(j, d["PV1 Power"]+d["PV2 Power"]+d["PV3 Power"])
         j = "Споживання"
         self.add2Hist(j, d["Total Load Power"])
         config = 'temp_hist'
@@ -425,7 +424,7 @@ class Heating(threading.Thread):
         self.reserve = 0
         self.ronoff=[255,255]
         self.log = logging.getLogger('smartLog')
-        self.coll = collector(inv1[0], inv1[1], inv2[0], inv2[1])
+        self.coll = collector(inv1[0], inv1[1])
         #self.coll = collector(1730210877, "192.168.111.32")
         #self.coll = collector(2718848451, "192.168.111.10")
         self.init1Wire()
