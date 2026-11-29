@@ -1,7 +1,7 @@
 TEHs=[6,4,5,3,2] #1kw, 1kw, 1.5kw, 1.5kw, 1.5kw
 TEH_pw=[1000,1000,1500,1500,1500]
-cur2pw = [0,1000,1500,2000,2500,3000,3500,4000,4500,5000,5500]
-pw2cur = {0:0,1000:1,1500:2,2000:3,2500:4,3000:5,3500:6,4000:7,4500:8,5000:9,5500:10}
+cur2pw = [0,1000,1500,2000,2500,3000,3500,4000,4500,5000,5500,5500,5500,5500]
+pw2cur = {0:0,1000:1,1500:2,2000:3,2500:4,3000:5,3500:6,4000:7,4500:8,5000:9,5500:10,6000:10,6500:10}
 pw2bm = {-1000: [1,1,1,1,1],
             0 : [1,1,1,1,1],
          1000 : [0,1,1,1,1],
@@ -42,6 +42,8 @@ def applypw(i2c, pw, h):
      h.r.off('sw3')
      #h.r.off('sw4')
    else:
+     if (t2-t1 <= 6):
+        h.r.off('sw3')
      h.r.on('sw3')
      #h.r.on('sw4')
 def bm2pw(st):
@@ -97,6 +99,7 @@ def plusCalc(pwCur, pLoad, pBuy, pwMax, diff, full):
    if pLoad >= maxLoad:
       ndiff = pLoad-maxLoad
       return minusCalc(pwCur,ndiff)
+   #return pwCur
    nonOurLoad = pLoad - pwCur
    normalize = lambda x : int(x/500)*500
    ofRoom = normalize(pwMax-800-pLoad)
@@ -203,7 +206,8 @@ def heatLogic(h):
      p = 0
    t2t = h.temp[h.tank2Key]
    buy -= lhp
-   if (p == 0) and (t2t < 32) and grid:
+   print(f"{p}, {t2t}, {grid}, {buy}")
+   if (p == 0) and (t2t < 40) and grid:
        if buy < 5000:
          p+=1000
          buy+=1000

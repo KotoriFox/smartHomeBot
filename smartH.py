@@ -53,11 +53,12 @@ def logInit():
 
 class i2cRelay:
     def __init__(self):
-        self.pcf = PCF8575(1,0x20)
+        #self.pcf = PCF8575(1,0x20)
         self.i = 0
         self.a = [0 for i in range(8)]+[1 for i in range(8)]
-        self.pcf.port = self.a
+        #self.pcf.port = self.a
     def blinkTemp(self):
+        return
         if self.i == 4:
             self.i = 0
         idx = self.i*2 + 8
@@ -70,6 +71,7 @@ class i2cRelay:
         self.pcf.port = self.a
         self.i += 1
     def blink(self, line):
+        return
         idx = line*2 + 8
         self.a[idx] = False
         self.a[idx+1] = False
@@ -83,10 +85,10 @@ class i2cRelay:
         idx=lane*2+8
         self.a[idx] = v
         self.a[idx+1] = v
-        self.pcf.port = self.a
+        #self.pcf.port = self.a
     def relaySet(self, idx, v):
         self.a[idx] = not v
-        self.pcf.port = self.a
+        #self.pcf.port = self.a
     def relayGet(self, idx):
         return not self.a[idx]
     def lanes(self, l):
@@ -334,6 +336,7 @@ class Heating(threading.Thread):
         print(self.onewire)
 
     def verifyReset(self):
+        return
         for lane in range(4):
             if self.lanesCnt[lane] == 0:
                 continue
@@ -431,7 +434,7 @@ class Heating(threading.Thread):
         d = self.coll.getData()
         key = "Grid-connected Status"
         if key in d:
-          print(f"status = {d[key]}")
+          #print(f"status = {d[key]}")
           nv = (d[key] != "On-Grid") and (d["Total Grid Power"] == 0)
         else:
           nv = self.r.isReserve()
@@ -838,20 +841,20 @@ class powerRelay():
         GPIO.setup(26,GPIO.OUT)#sw3 heater pump
         GPIO.setup(19,GPIO.OUT)#room cooler
         GPIO.setup(16,GPIO.IN)#220v check, if high - no power
-        self.n2p = {'sw1' : [21,0],
-                    'sw2' : [20,0],
-                    'sw3' : [26,1],
+        self.n2p = {'sw1' : [21,1],
+                    'sw2' : [20,1],
+                    'sw3' : [26,0],
                     'sw4' : [19,1],
                     }
         for j in self.n2p.values():
-            GPIO.output(j[0],0)
+            GPIO.output(j[0],j[1])
         self.i2c = i2cRelay()
     def isReserve(self):
         return GPIO.input(16)
     def on(self,n):
         pin = self.n2p[n][0]
-        GPIO.output(pin,1)
-        self.n2p[n][1] = 1
+        GPIO.output(pin,0)
+        self.n2p[n][1] = 0
     def setForceSw1(self, s):
         self.forceSw1 = s
         if s:
@@ -862,10 +865,10 @@ class powerRelay():
         if (n == 'sw1') and (self.forceSw1):
            return
         pin = self.n2p[n][0]
-        GPIO.output(pin,0)
-        self.n2p[n][1] = 0
+        GPIO.output(pin,1)
+        self.n2p[n][1] = 1
     def status(self,n):
-        return self.n2p[n][1]
+        return not self.n2p[n][1]
 #import urllib.request
 def connect(host='http://google.com'):
   try:

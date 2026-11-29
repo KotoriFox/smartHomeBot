@@ -25,8 +25,9 @@ def loadIp(ip):
    return res
 
 def readWifiDht():
-  allAddr = bash("nmap -n -Pn 192.168.131.0/24 -p80 -oG - | grep '/open/' | awk '/Host:/{print $2}'")
-  allAddr = allAddr.strip().split('\n')
+  #allAddr = bash("nmap -n -Pn 192.168.131.0/24 -p80 -oG - | grep '/open/' | awk '/Host:/{print $2}'")
+  #allAddr = allAddr.strip().split('\n')
+  allAddr = ["192.168.131.58", "192.168.131.31", "192.168.131.104", "192.168.131.102"]
   db = []
   for i in allAddr:
     x = loadIp(i)

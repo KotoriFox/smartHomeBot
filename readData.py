@@ -95,11 +95,12 @@ Time of use  =  LOOKUP
 Work Mode  =  Zero-Export to Home&Solar Sell
 '''
 
-
-#x = collector(1730210877, "192.168.111.32", 2718848451, "192.168.111.10")
-#x.readData()
-#res = x.getData()
-#for i in res:
-#  print(i," = ",res[i])
+if __name__ == "__main__":
+  #x = collector(1730210877, "192.168.131.29", 2718848451, "192.168.131.97")
+  x = collector(1730210877, "192.168.131.29")
+  x.readData()
+  res = x.getData()
+  for i in res:
+    print(i," = ",res[i])
 
 
